@@ -1,0 +1,13 @@
+package com.example.MindLog;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class MindLogApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
