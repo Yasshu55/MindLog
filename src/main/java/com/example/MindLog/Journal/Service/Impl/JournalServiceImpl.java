@@ -1,9 +1,8 @@
 package com.example.MindLog.Journal.Service.Impl;
 
-import com.example.MindLog.Journal.Dto.AllJournalsResponseDto;
-import com.example.MindLog.Journal.Dto.JournalDetailDto;
-import com.example.MindLog.Journal.Dto.JournalListItemDto;
-import com.example.MindLog.Journal.Dto.JournalRequestDto;
+import com.example.MindLog.Exception.ResourceNotFoundException;
+import com.example.MindLog.Exception.UnauthorizedException;
+import com.example.MindLog.Journal.Dto.*;
 import com.example.MindLog.Journal.Entity.Journal;
 import com.example.MindLog.Journal.Mapper.JournalMapper;
 import com.example.MindLog.Journal.Repository.JournalRepository;
@@ -73,5 +72,47 @@ public class JournalServiceImpl implements JournalService {
                 .orElseThrow(() -> new RuntimeException("Journal not found"));
 
         return journalMapper.toDto(journal);
+    }
+
+    @Override
+    public JournalListItemDto updateJournal(JournalUpdateRequestDto journalRequestDto) {
+
+        Journal journal = journalRepository.findById(journalRequestDto.getJournalId())
+                .orElseThrow(() -> new RuntimeException("Journal not found"));
+
+        if (!journal.getUser().getId().equals(journalRequestDto.getUserId())) {
+            throw new RuntimeException("Unauthorized: Journal does not belong to this user");
+        }
+
+        if (journalRequestDto.getTitle() != null && !journalRequestDto.getTitle().trim().isEmpty()) {
+            journal.setTitle(journalRequestDto.getTitle());
+        }
+
+        if (journalRequestDto.getContent() != null && !journalRequestDto.getContent().trim().isEmpty()) {
+            journal.setContent(journalRequestDto.getContent());
+        }
+
+        Journal updatedJournal = journalRepository.save(journal);
+
+        JournalListItemDto journalListItemDto = new JournalListItemDto();
+        journalListItemDto.setId(updatedJournal.getId());
+        journalListItemDto.setTitle(updatedJournal.getTitle());
+        journalListItemDto.setContent(updatedJournal.getContent());
+        journalListItemDto.setCreatedAt(updatedJournal.getCreatedAt());
+
+        return journalListItemDto;
+    }
+
+    @Override
+    public void deleteJournal(String journalId, String userId) {
+
+        Journal journal = journalRepository.findById(journalId)
+                .orElseThrow(() -> new ResourceNotFoundException("Journal not found with id: " + journalId));
+
+        if (!journal.getUser().getId().equals(userId)) {
+            throw new UnauthorizedException("You don't have permission to delete this journal");
+        }
+
+        journalRepository.delete(journal);
     }
 }

@@ -1,9 +1,6 @@
 package com.example.MindLog.Journal.Controller;
 
-import com.example.MindLog.Journal.Dto.AllJournalsResponseDto;
-import com.example.MindLog.Journal.Dto.JournalDetailDto;
-import com.example.MindLog.Journal.Dto.JournalListItemDto;
-import com.example.MindLog.Journal.Dto.JournalRequestDto;
+import com.example.MindLog.Journal.Dto.*;
 import com.example.MindLog.Journal.Service.JournalService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -40,5 +37,24 @@ public class JournalController {
         JournalListItemDto journalListItemDto = journalService.createJournal(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(journalListItemDto);
+    }
+
+    @PutMapping("/{journalId}")
+    public ResponseEntity<JournalListItemDto> updateJournal(
+            @PathVariable String journalId,
+            @Valid @RequestBody JournalUpdateRequestDto request){
+
+        request.setJournalId(journalId);
+        JournalListItemDto journalListItemDto = journalService.updateJournal(request);
+        return ResponseEntity.ok(journalListItemDto);
+    }
+
+    @DeleteMapping("/{journalId}")
+    public ResponseEntity<JournalListItemDto> deleteJournal(
+            @PathVariable String journalId,
+            @RequestParam String userId){ // later maybe we can get from securityContext ... think
+
+        journalService.deleteJournal(journalId, userId);
+        return ResponseEntity.noContent().build();
     }
 }
